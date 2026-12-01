@@ -1,17 +1,20 @@
 
 // Member 5 - Delete feature
 
-document.querySelector("#student-table tbody").addEventListener("click", async (e) => {
+const studentTableBody = document.querySelector("#student-table tbody");
+
+studentTableBody.addEventListener("click", async (e) => {
     const btn = e.target.closest('[data-action="delete"]');
 
     if (!btn) return;
 
+    const studentId = btn.dataset.id;
+    const studentName = btn.dataset.name;
+
     // Confirm deletion
-    if (!confirm(`Are you sure you want to delete ${btn.dataset.name}?`)) {
+    if (!confirm(`Are you sure you want to delete ${studentName}?`)) {
         return;
     }
-
-    const studentId = btn.dataset.id;
 
     try {
         const result = await apiRequest("delete.php", "DELETE", {
@@ -19,16 +22,18 @@ document.querySelector("#student-table tbody").addEventListener("click", async (
         });
 
         if (result.success) {
-            alert("Student deleted successfully.");
+            // Reset form if deleted student is currently being edited
+            const idInput = document.getElementById("student-id");
 
-            // Reset form if the deleted student was being edited
-            if (document.getElementById("student-id").value === studentId) {
+            if (idInput.value === studentId) {
                 document.getElementById("cancel-btn").click();
             }
 
+            alert(result.message || "Student deleted successfully.");
+
             // Reload student records
             if (typeof loadStudents === "function") {
-                loadStudents();
+                await loadStudents();
             }
 
         } else {

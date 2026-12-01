@@ -32,7 +32,7 @@ try {
 
     $stmt->execute([':id' => $id]);
 
-    // Check if a record was deleted
+    // Check if student exists
     if ($stmt->rowCount() === 0) {
         respond([
             'success' => false,
