@@ -38,6 +38,16 @@ form.addEventListener("submit", async (e) => {
     year_level: parseInt(document.getElementById("year").value, 10),
   };
 
+  if (!payload.name || !payload.course) {
+  alert("Name and course are required.");
+  return;
+}
+
+if (payload.year_level < 1 || payload.year_level > 5 || isNaN(payload.year_level)) {
+  alert("Year level must be between 1 and 5.");
+  return;
+}
+
   try {
     const result = await apiRequest("update.php", "PUT", payload);
     if (result.success) {
