@@ -1,6 +1,6 @@
 # Student Records CRUD
 
-Team motto: TBD
+Team motto: Live your life to the fullest
 
 A web app to Create, Read, Update and Delete student records (name, course, year level).
 The frontend uses HTML, CSS and JavaScript (`fetch()`, no page reloads). The backend uses PHP with PDO and MySQL, and returns JSON.
