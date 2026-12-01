@@ -3,7 +3,7 @@
 $host = 'db';
 $dbname = 'student_records';
 $user = 'root';
-$pass = '';
+$pass = 'rootpassword';
 
 header('Content-Type: application/json');
 
