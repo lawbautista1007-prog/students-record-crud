@@ -1,21 +1,47 @@
-// Member 5 - Delete feature
-document.querySelector("#student-table tbody").addEventListener("click", async (e) => {
-  const btn = e.target.closest('[data-action="delete"]');
-  if (!btn) return;
-  if (!confirm(`Delete ${btn.dataset.name}?`)) return;
 
-  try {
-    const result = await apiRequest("delete.php", "DELETE", { id: parseInt(btn.dataset.id, 10) });
-    if (result.success) {
-      // If the deleted student was being edited, reset the form.
-      if (document.getElementById("student-id").value === btn.dataset.id) {
-        document.getElementById("cancel-btn").click();
-      }
-      if (typeof loadStudents === "function") loadStudents();
-    } else {
-      alert(result.message || "Could not delete student.");
+// Member 5 - Delete feature
+
+const studentTableBody = document.querySelector("#student-table tbody");
+
+studentTableBody.addEventListener("click", async (e) => {
+    const btn = e.target.closest('[data-action="delete"]');
+
+    if (!btn) return;
+
+    const studentId = btn.dataset.id;
+    const studentName = btn.dataset.name;
+
+    // Confirm deletion
+    if (!confirm(`Are you sure you want to delete ${studentName}?`)) {
+        return;
     }
-  } catch (err) {
-    alert("Network error while deleting student.");
-  }
+
+    try {
+        const result = await apiRequest("delete.php", "DELETE", {
+            id: parseInt(studentId, 10)
+        });
+
+        if (result.success) {
+            // Reset form if deleted student is currently being edited
+            const idInput = document.getElementById("student-id");
+
+            if (idInput.value === studentId) {
+                document.getElementById("cancel-btn").click();
+            }
+
+            alert(result.message || "Student deleted successfully.");
+
+            // Reload student records
+            if (typeof loadStudents === "function") {
+                await loadStudents();
+            }
+
+        } else {
+            alert(result.message || "Could not delete student.");
+        }
+
+    } catch (err) {
+        console.error("Delete error:", err);
+        alert("Network error while deleting student.");
+    }
 });
