@@ -7,10 +7,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $in = getJsonInput();
+
+if (!is_string($in['name'] ?? '') || !is_string($in['course'] ?? '')) {
+    respond(['success' => false, 'message' => 'Name and course must be text'], 400);
+}
+
 $name = trim($in['name'] ?? '');
 $course = trim($in['course'] ?? '');
-$year = (int)($in['year_level'] ?? 0);
-
 $year = filter_var($in['year_level'] ?? null, FILTER_VALIDATE_INT);
 
 if ($name === '' || $course === '' || $year === false || $year === null) {
