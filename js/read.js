@@ -8,9 +8,13 @@ function escapeHtml(value) {
   return div.innerHTML.replace(/"/g, "&quot;");
 }
 
-function renderStudents(students) {
+function showMessage(text) {
+  tbody.innerHTML = `<tr><td colspan="4" class="empty">${escapeHtml(text)}</td></tr>`;
+}
+
+function renderStudents(students, term) {
   if (students.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" class="empty">No students found.</td></tr>';
+    showMessage(term ? `No students match "${term}".` : "No students yet.");
     return;
   }
   tbody.innerHTML = students.map((s) => `
@@ -28,18 +32,25 @@ function renderStudents(students) {
     </tr>`).join("");
 }
 
+// Only the latest request may update the table (avoids old results showing up late).
+let latestRequest = 0;
+
 async function loadStudents() {
   const term = searchInput.value.trim();
   const endpoint = "read.php" + (term ? "?search=" + encodeURIComponent(term) : "");
+  const requestId = ++latestRequest;
+  showMessage("Loading...");
   try {
     const result = await apiRequest(endpoint);
+    if (requestId !== latestRequest) return;
     if (result.success) {
-      renderStudents(result.data);
+      renderStudents(result.data, term);
     } else {
-      tbody.innerHTML = `<tr><td colspan="4" class="empty">${escapeHtml(result.message || "Error")}</td></tr>`;
+      showMessage(result.message || "Error");
     }
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="4" class="empty">Could not reach the server.</td></tr>';
+    if (requestId !== latestRequest) return;
+    showMessage("Could not reach the server.");
   }
 }
 
