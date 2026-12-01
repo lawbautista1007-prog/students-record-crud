@@ -10,6 +10,17 @@ document.getElementById("student-form").addEventListener("submit", async (e) => 
     year_level: parseInt(document.getElementById("year").value, 10),
   };
 
+  if (!payload.name || !payload.course) {
+    alert("Name and course are required.");
+    return;
+  }
+  if (!Number.isInteger(payload.year_level) || payload.year_level < 1 || payload.year_level > 5) {
+    alert("Year level must be 1 to 5.");
+    return;
+  }
+
+  const saveBtn = document.getElementById("save-btn");
+  saveBtn.disabled = true;
   try {
     const result = await apiRequest("create.php", "POST", payload);
     if (result.success) {
@@ -20,5 +31,7 @@ document.getElementById("student-form").addEventListener("submit", async (e) => 
     }
   } catch (err) {
     alert("Network error while adding student.");
+  } finally {
+    saveBtn.disabled = false;
   }
 });
