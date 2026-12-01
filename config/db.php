@@ -3,7 +3,7 @@
 $host = 'db';
 $dbname = 'student_records';
 $user = 'root';
-$pass = '';
+$pass = 'rootpassword';
 
 header('Content-Type: application/json');
 
@@ -14,7 +14,7 @@ try {
     ]);
 } catch (PDOException $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database connection failed']);
+    echo json_encode(['success' => false, 'message' => 'Database connection failed: ' . $e->getMessage()]);
     exit;
 }
 
